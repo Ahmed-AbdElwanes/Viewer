@@ -1,7 +1,5 @@
 /* ========================================================================= */
-/* 1. FIELD DICTIONARY & GROUP DEFINITIONS                                   */
-/*    Translates known JSON keys into Arabic and groups them cleanly.          */
-/*    Any unknown key in future files still renders automatically.           */
+/* 1. FIELD DICTIONARY, MESSAGE TEMPLATES & GROUP DEFINITIONS               */
 /* ========================================================================= */
 const FIELD_DICTIONARY = {
   id: { label: "المعرف (ID)", group: "basic" },
@@ -14,6 +12,7 @@ const FIELD_DICTIONARY = {
   address: { label: "العنوان", group: "basic" },
   branches: { label: "عدد الفروع", group: "basic" },
   status: { label: "حالة التواصل", group: "basic", type: "status" },
+  reply_outcome: { label: "نتيجة الرد", group: "basic", type: "outcome" },
   contacted_via: { label: "تم التواصل عبر", group: "basic" },
   last_contacted_at: { label: "آخر تواصل", group: "basic" },
   date: { label: "التاريخ", group: "basic" },
@@ -21,7 +20,11 @@ const FIELD_DICTIONARY = {
   // Contact & Links
   phone: { label: "رقم الهاتف", group: "contact", type: "phone" },
   whatsapp: { label: "واتساب", group: "contact", type: "url" },
-  contact_email: { label: "البريد الإلكتروني", group: "contact", type: "email" },
+  contact_email: {
+    label: "البريد الإلكتروني",
+    group: "contact",
+    type: "email"
+  },
   website: { label: "الموقع الإلكتروني", group: "contact", type: "url" },
   website_status: { label: "حالة الموقع", group: "contact" },
   instagram: { label: "إنستغرام", group: "contact", type: "url" },
@@ -48,9 +51,18 @@ const FIELD_DICTIONARY = {
   contact_first: { label: "ابدأ به أولاً؟", group: "analysis" },
   importance: { label: "الأهمية", group: "analysis" },
   importance_reason: { label: "سبب الأهمية", group: "analysis" },
-  purchasing_power_pct: { label: "القدرة الشرائية التقديرية", group: "analysis" },
-  purchasing_power_basis: { label: "أساس تقدير القدرة الشرائية", group: "analysis" },
-  acceptance_probability: { label: "نسبة القبول المتوقعة (%)", group: "analysis" },
+  purchasing_power_pct: {
+    label: "القدرة الشرائية التقديرية",
+    group: "analysis"
+  },
+  purchasing_power_basis: {
+    label: "أساس تقدير القدرة الشرائية",
+    group: "analysis"
+  },
+  acceptance_probability: {
+    label: "نسبة القبول المتوقعة (%)",
+    group: "analysis"
+  },
   acceptance_reason: { label: "تحليل نسبة القبول", group: "analysis" },
   needs: { label: "الاحتياج", group: "analysis" },
   need_actual: { label: "الاحتياج الفعلي", group: "analysis" },
@@ -68,34 +80,68 @@ const FIELD_DICTIONARY = {
   evidence: { label: "الأدلة", group: "analysis" },
   evidence_level: { label: "مستوى التحقق", group: "analysis" },
 
-  // Outreach Messages & Notes
-  opening_line: { label: "الجملة الافتتاحية", group: "messages", type: "editable_msg" },
-  message: { label: "رسالة التواصل المقترحة", group: "messages", type: "editable_msg" },
-  approach_text: { label: "رسالة التقديم / التواصل", group: "messages", type: "editable_msg" },
+  // Outreach Messages, Notes & Activity Log
+  opening_line: {
+    label: "الجملة الافتتاحية",
+    group: "messages",
+    type: "editable_msg"
+  },
+  message: {
+    label: "رسالة التواصل المقترحة",
+    group: "messages",
+    type: "editable_msg"
+  },
+  approach_text: {
+    label: "رسالة التقديم / التواصل",
+    group: "messages",
+    type: "editable_msg"
+  },
   portfolio_note: { label: "ملاحظة البورتفوليو", group: "messages" },
   notes: { label: "ملاحظات المصدر", group: "messages" },
-  quick_note: { label: "ملاحظاتي السريعة (محفوظة)", group: "messages", type: "editable_note" }
+  quick_note: {
+    label: "ملاحظاتي السريعة (محفوظة)",
+    group: "messages",
+    type: "editable_note"
+  },
+  activity_log: {
+    label: "سجل النشاط",
+    group: "messages",
+    type: "activity_list"
+  }
+};
+
+const MESSAGE_TEMPLATES = {
+  direct_pitch:
+    "السلام عليكم {name}، لاحظت نشاطكم في {city} ({category}). أساعد المشاريع المشابهة في تنظيم عرض المنتجات/الخدمات واستقبال الطلبات والاستفسارات بشكل أسرع ومنظم. هل يناسبكم أشارككم نموذج سريع في دقائق؟",
+  follow_up_3d:
+    "السلام عليكم {name}، حبيت أتابع مع حضراتكم بخصوص رسالتي السابقة بخصوص تنظيم الطلبات وتجربة العملاء في {city}. لو الوقت مناسب الآن يسعدني أشارككم التفاصيل."
 };
 
 const GROUP_TITLES = {
   basic: "📌 البيانات الأساسية",
   contact: "📞 قنوات التواصل والروابط",
   analysis: "📊 التحليل والتقييم",
-  messages: "✉️ الرسائل والملاحظات",
+  messages: "✉️ الرسائل والملاحظات والسجل",
   other: "🗂️ بيانات إضافية"
 };
 
 const STORAGE_KEYS = {
-  data: "smart_json_workspace_data_v2",
-  name: "smart_json_workspace_name_v2"
+  data: "smart_json_workspace_data_v3",
+  name: "smart_json_workspace_name_v3"
 };
 
 /* ========================================================================= */
 /* 2. APPLICATION STATE & DOM REFERENCES                                     */
 /* ========================================================================= */
 let rawData = [];
+let originalSnapshots = new Map();
 let filteredData = [];
-let detectedSchema = { type: "generic", label: "بيانات عامة", filter1Key: null, filter2Key: null };
+let detectedSchema = {
+  type: "generic",
+  label: "بيانات عامة",
+  filter1Key: null,
+  filter2Key: null
+};
 let currentFileName = "data.json";
 let activeChip = "all";
 let currentView = "cards"; // "cards" | "table"
@@ -110,6 +156,7 @@ const tableContainer = document.getElementById("tableContainer");
 const tableHead = document.getElementById("tableHead");
 const tableBody = document.getElementById("tableBody");
 const statsBar = document.getElementById("statsBar");
+const progressBox = document.getElementById("progressBox");
 const schemaBadge = document.getElementById("schemaBadge");
 const fileNameBadge = document.getElementById("fileNameBadge");
 const searchInput = document.getElementById("searchInput");
@@ -117,7 +164,7 @@ const dynamicFilter1 = document.getElementById("dynamicFilter1");
 const dynamicFilter2 = document.getElementById("dynamicFilter2");
 const statusFilter = document.getElementById("statusFilter");
 const sortSelect = document.getElementById("sortSelect");
-const messageModeSelect = document.getElementById("messageModeSelect");
+const templateSelect = document.getElementById("templateSelect");
 const quickChips = document.getElementById("quickChips");
 
 const cardsViewBtn = document.getElementById("cardsViewBtn");
@@ -130,6 +177,7 @@ const clearBtn = document.getElementById("clearBtn");
 const detailDrawer = document.getElementById("detailDrawer");
 const drawerOverlay = document.getElementById("drawerOverlay");
 const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+const resetRecordBtn = document.getElementById("resetRecordBtn");
 const prevRecordBtn = document.getElementById("prevRecordBtn");
 const nextRecordBtn = document.getElementById("nextRecordBtn");
 const drawerTitle = document.getElementById("drawerTitle");
@@ -147,7 +195,7 @@ window.addEventListener("DOMContentLoaded", () => {
       const parsed = JSON.parse(savedData);
       if (Array.isArray(parsed) && parsed.length > 0) {
         currentFileName = savedName || "data.json";
-        initWorkspace(parsed, false);
+        initWorkspace(parsed, false, true);
       }
     } catch (_) {
       // Ignore corrupted local cache
@@ -186,9 +234,14 @@ async function processFilesBatch(files) {
       const text = await readFileAsText(file);
       let parsed = JSON.parse(text);
 
-      // Extract first array if root is an object wrapper
-      if (!Array.isArray(parsed) && typeof parsed === "object" && parsed !== null) {
-        const arrKey = Object.keys(parsed).find((k) => Array.isArray(parsed[k]));
+      if (
+        !Array.isArray(parsed) &&
+        typeof parsed === "object" &&
+        parsed !== null
+      ) {
+        const arrKey = Object.keys(parsed).find((k) =>
+          Array.isArray(parsed[k])
+        );
         parsed = arrKey ? parsed[arrKey] : [parsed];
       }
 
@@ -206,9 +259,9 @@ async function processFilesBatch(files) {
     return;
   }
 
-  currentFileName = names.length === 1 ? names[0] : `${names.length}_files_merged.json`;
+  currentFileName =
+    names.length === 1 ? names[0] : `${names.length}_files_merged.json`;
 
-  // Deduplicate against existing records if workspace already has data
   if (rawData.length > 0) {
     const existingKeys = new Set(rawData.map(buildDedupeKey));
     let addedCount = 0;
@@ -221,14 +274,15 @@ async function processFilesBatch(files) {
       } else {
         if (key) existingKeys.add(key);
         rawData.push(record);
+        originalSnapshots.set(record, JSON.parse(JSON.stringify(record)));
         addedCount++;
       }
     }
 
-    initWorkspace(rawData, true);
+    initWorkspace(rawData, true, false);
     showToast(`تمت إضافة ${addedCount} سجل (وتجاهل ${skippedCount} مكرر)`);
   } else {
-    initWorkspace(mergedBatch, true);
+    initWorkspace(mergedBatch, true, true);
     showToast(`تم تحميل ${mergedBatch.length} سجل بنجاح`);
   }
 }
@@ -248,7 +302,13 @@ function buildDedupeKey(item) {
   if (phone) return `phone:${phone}`;
   if (item.website) return `site:${String(item.website).trim().toLowerCase()}`;
   if (item.id) return `id:${String(item.id).trim().toLowerCase()}`;
-  if (item.name) return `name:${String(item.name).trim().toLowerCase()}|${String(item.city || "").trim().toLowerCase()}`;
+  if (item.name) {
+    return `name:${String(item.name).trim().toLowerCase()}|${String(
+      item.city || ""
+    )
+      .trim()
+      .toLowerCase()}`;
+  }
   return "";
 }
 
@@ -263,7 +323,10 @@ function detectSchema(data) {
     }
   });
 
-  if (sampleKeys.has("acceptance_probability") || sampleKeys.has("careers_url")) {
+  if (
+    sampleKeys.has("acceptance_probability") ||
+    sampleKeys.has("careers_url")
+  ) {
     return {
       type: "agencies",
       label: "شركات وفرص عمل (Agencies)",
@@ -272,7 +335,11 @@ function detectSchema(data) {
     };
   }
 
-  if (sampleKeys.has("whatsapp") || sampleKeys.has("reviews_count") || sampleKeys.has("website_status")) {
+  if (
+    sampleKeys.has("whatsapp") ||
+    sampleKeys.has("reviews_count") ||
+    sampleKeys.has("website_status")
+  ) {
     return {
       type: "local_leads",
       label: "عملاء محليون / متاجر (Leads)",
@@ -281,12 +348,16 @@ function detectSchema(data) {
     };
   }
 
-  // Fallback for arbitrary JSON structures: pick up to two low-cardinality string keys
   const autoFilters = [...sampleKeys].filter((k) => {
     const uniqueVals = new Set(
       data
         .map((r) => r?.[k])
-        .filter((v) => typeof v === "string" && v.trim().length > 0 && v.trim().length <= 40)
+        .filter(
+          (v) =>
+            typeof v === "string" &&
+            v.trim().length > 0 &&
+            v.trim().length <= 40
+        )
     );
     return uniqueVals.size > 1 && uniqueVals.size <= 35;
   });
@@ -299,8 +370,17 @@ function detectSchema(data) {
   };
 }
 
-function initWorkspace(data, shouldSave) {
+function initWorkspace(data, shouldSave, rebuildSnapshots) {
   rawData = data;
+  if (rebuildSnapshots) {
+    originalSnapshots = new Map();
+    rawData.forEach((row) => {
+      if (row && typeof row === "object") {
+        originalSnapshots.set(row, JSON.parse(JSON.stringify(row)));
+      }
+    });
+  }
+
   detectedSchema = detectSchema(rawData);
 
   if (shouldSave) {
@@ -357,20 +437,25 @@ function setupDynamicSelect(selectEl, key) {
   selectEl.innerHTML =
     `<option value="">كل (${escapeHtml(label)})</option>` +
     uniqueValues
-      .map((val) => `<option value="${escapeHtml(String(val))}">${escapeHtml(String(val))}</option>`)
+      .map(
+        (val) =>
+          `<option value="${escapeHtml(String(val))}">${escapeHtml(String(val))}</option>`
+      )
       .join("");
   selectEl.classList.remove("hidden");
 }
 
 /* ========================================================================= */
-/* 5. FILTERING, QUICK CHIPS & SMART SORTING                                 */
+/* 5. FILTERING, QUICK CHIPS, READINESS & SMART SORTING                     */
 /* ========================================================================= */
-[searchInput, dynamicFilter1, dynamicFilter2, statusFilter, sortSelect].forEach((el) => {
-  el.addEventListener("input", applyFiltersAndSort);
-  el.addEventListener("change", applyFiltersAndSort);
-});
+[searchInput, dynamicFilter1, dynamicFilter2, statusFilter, sortSelect].forEach(
+  (el) => {
+    el.addEventListener("input", applyFiltersAndSort);
+    el.addEventListener("change", applyFiltersAndSort);
+  }
+);
 
-messageModeSelect.addEventListener("change", () => {
+templateSelect.addEventListener("change", () => {
   renderCurrentView();
 });
 
@@ -393,24 +478,41 @@ function applyFiltersAndSort() {
   const list = rawData.filter((item) => {
     if (!item || typeof item !== "object") return false;
 
-    // Quick chip rules
+    // Quick chip filtering
     if (activeChip === "new" && item.status !== "new") return false;
-    if (activeChip === "direct_contact" && !hasDirectContact(item)) return false;
+    if (activeChip === "ready_now" && !isRecordReadyNow(item)) return false;
+    if (activeChip === "needs_review" && isRecordReadyNow(item)) return false;
+    if (activeChip === "direct_contact" && !hasDirectContact(item))
+      return false;
     if (activeChip === "high_priority" && !isHighPriority(item)) return false;
+    if (activeChip === "exclude_rejected" && item.status === "rejected")
+      return false;
 
     // Dropdown filters
-    if (detectedSchema.filter1Key && f1 && String(item[detectedSchema.filter1Key] || "") !== f1) {
+    if (
+      detectedSchema.filter1Key &&
+      f1 &&
+      String(item[detectedSchema.filter1Key] || "") !== f1
+    ) {
       return false;
     }
-    if (detectedSchema.filter2Key && f2 && String(item[detectedSchema.filter2Key] || "") !== f2) {
+    if (
+      detectedSchema.filter2Key &&
+      f2 &&
+      String(item[detectedSchema.filter2Key] || "") !== f2
+    ) {
       return false;
     }
     if (st && String(item.status || "") !== st) return false;
 
-    // Free-text search across all fields
+    // Search across all fields
     if (q) {
       const hay = Object.values(item)
-        .map((v) => (typeof v === "object" && v !== null ? JSON.stringify(v) : String(v ?? "")))
+        .map((v) =>
+          typeof v === "object" && v !== null
+            ? JSON.stringify(v)
+            : String(v ?? "")
+        )
         .join(" ")
         .toLowerCase();
       if (!hay.includes(q)) return false;
@@ -420,7 +522,7 @@ function applyFiltersAndSort() {
   });
 
   filteredData = sortRecords(list, sortSelect.value);
-  renderStats();
+  renderStatsAndProgress();
   renderCurrentView();
 }
 
@@ -433,13 +535,16 @@ function sortRecords(list, mode) {
     return copy.sort((a, b) => extractVolumeMetric(b) - extractVolumeMetric(a));
   }
   if (mode === "new_first") {
-    return copy.sort((a, b) => (a.status === "new" ? -1 : 1) - (b.status === "new" ? -1 : 1));
+    return copy.sort(
+      (a, b) => (a.status === "new" ? -1 : 1) - (b.status === "new" ? -1 : 1)
+    );
   }
   return copy;
 }
 
 function extractNumericScore(item) {
-  const raw = item.priority_score ?? item.acceptance_probability ?? item.priority ?? 0;
+  const raw =
+    item.priority_score ?? item.acceptance_probability ?? item.priority ?? 0;
   const num = parseFloat(String(raw).replace(/[^0-9.]/g, ""));
   return Number.isNaN(num) ? 0 : num;
 }
@@ -452,47 +557,63 @@ function extractVolumeMetric(item) {
 
 function isHighPriority(item) {
   const score = extractNumericScore(item);
-  if (score >= 80 || score >= 60 && "acceptance_probability" in item) return true;
-  const pStr = String(item.priority || item.contact_priority || "").toLowerCase();
+  if (score >= 80 || (score >= 60 && "acceptance_probability" in item))
+    return true;
+  const pStr = String(
+    item.priority || item.contact_priority || ""
+  ).toLowerCase();
   return pStr === "a" || pStr.includes("1") || pStr.includes("عالية");
 }
 
 function hasDirectContact(item) {
   return Boolean(
     (item.whatsapp && String(item.whatsapp).trim()) ||
-      (item.contact_email && String(item.contact_email).trim()) ||
-      (item.phone && String(item.phone).trim())
+    (item.contact_email && String(item.contact_email).trim()) ||
+    (item.phone && String(item.phone).trim())
   );
 }
 
-function getReadinessBadge(item) {
-  const hasChannel = hasDirectContact(item) || Boolean(item.instagram || item.facebook || item.linkedin);
-  const hasMsg = Boolean(item.message || item.approach_text || item.opening_line);
+function isRecordReadyNow(item) {
+  const hasChannel =
+    hasDirectContact(item) ||
+    Boolean(item.instagram || item.facebook || item.linkedin);
+  const hasMsg = Boolean(
+    item.message || item.approach_text || item.opening_line
+  );
   const notesStr = String(item.notes || "");
-  const needsCheck = notesStr.includes("محتاج تأكيد") || notesStr.includes("متأكدش");
-
-  if (hasChannel && hasMsg && !needsCheck) {
-    return `<span class="badge badge-ready">✅ جاهز</span>`;
-  }
-  return `<span class="badge badge-warn">⚠️ مراجعة</span>`;
+  const needsVerification =
+    notesStr.includes("محتاج تأكيد") || notesStr.includes("متأكدش");
+  return hasChannel && hasMsg && !needsVerification;
 }
 
 /* ========================================================================= */
-/* 6. STATISTICS, CARDS VIEW & TABLE VIEW RENDERING                          */
+/* 6. STATS, SESSION PROGRESS, CARDS VIEW & TABLE VIEW                     */
 /* ========================================================================= */
-function renderStats() {
+function renderStatsAndProgress() {
   const total = rawData.length;
   const shown = filteredData.length;
   const newCount = rawData.filter((i) => i.status === "new").length;
-  const contactedCount = rawData.filter((i) => i.status === "contacted").length;
+  const contactedCount = rawData.filter(
+    (i) => i.status && i.status !== "new"
+  ).length;
   const directCount = rawData.filter(hasDirectContact).length;
 
   statsBar.innerHTML = `
     <div class="stat-pill">الإجمالي: <strong>${total}</strong></div>
     <div class="stat-pill">المعروض: <strong>${shown}</strong></div>
     <div class="stat-pill">تواصل مباشر: <strong>${directCount}</strong></div>
-    ${newCount ? `<div class="stat-pill">جديد: <strong>${newCount}</strong></div>` : ""}
-    ${contactedCount ? `<div class="stat-pill">تم التواصل: <strong>${contactedCount}</strong></div>` : ""}
+    <div class="stat-pill">جديد: <strong>${newCount}</strong></div>
+  `;
+
+  const pct = total > 0 ? Math.round((contactedCount / total) * 100) : 0;
+  progressBox.innerHTML = `
+    <div class="progress-meta">
+      <span>تقدم التواصل: <strong>${contactedCount}</strong> من <strong>${total}</strong></span>
+      <strong>${pct}%</strong>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" style="width: ${pct}%;"></div>
+    </div>
   `;
 }
 
@@ -529,8 +650,16 @@ function renderCards() {
       const originalIndex = rawData.indexOf(item);
       const title = getItemTitle(item);
       const scoreBadge = getScoreBadge(item);
-      const readinessBadge = getReadinessBadge(item);
+      const readinessBadge = isRecordReadyNow(item)
+        ? `<span class="badge badge-ready">✅ جاهز</span>`
+        : `<span class="badge badge-warn">⚠️ مراجعة</span>`;
+      const bestChannelText = item.best_channel || item.best_route || "";
+      const channelBadge = bestChannelText
+        ? `<span class="badge badge-channel">قناة: ${escapeHtml(String(bestChannelText))}</span>`
+        : "";
+
       const metaTags = getMetaTags(item);
+      const directValue = item.phone || item.contact_email || "";
       const summaryText =
         item.pain_point ||
         item.needs ||
@@ -555,7 +684,7 @@ function renderCards() {
         )
         .join("");
 
-      const activeMsg = getSelectedMessage(item);
+      const activeMsg = buildMessageForRecord(item);
 
       return `
         <article class="card">
@@ -564,6 +693,7 @@ function renderCards() {
               <h3 class="card-title">${escapeHtml(title)}</h3>
               <div class="card-badges">
                 ${readinessBadge}
+                ${channelBadge}
                 ${scoreBadge}
               </div>
             </div>
@@ -571,6 +701,17 @@ function renderCards() {
             <div class="card-meta">
               ${metaTags.map((t) => `<span>• ${escapeHtml(t)}</span>`).join("")}
             </div>
+
+            ${
+              directValue
+                ? `
+                  <div class="contact-strip">
+                    <span dir="ltr">${escapeHtml(String(directValue))}</span>
+                    <button type="button" class="mini-copy-btn" onclick="copyPlainString('${escapeHtml(String(directValue))}')">نسخ</button>
+                  </div>
+                `
+                : ""
+            }
 
             ${summaryText ? `<p class="card-summary">${escapeHtml(summaryText)}</p>` : ""}
           </div>
@@ -601,6 +742,7 @@ function renderTable() {
     <tr>
       <th>الاسم</th>
       <th>التصنيف / الموقع</th>
+      <th>التواصل</th>
       <th>الأولوية</th>
       <th>الحالة</th>
       <th>إجراءات سريعة</th>
@@ -611,9 +753,15 @@ function renderTable() {
     .map((item) => {
       const originalIndex = rawData.indexOf(item);
       const title = getItemTitle(item);
-      const locationInfo = [item.category || item.type, item.city || item.country, item.area]
+      const locationInfo = [
+        item.category || item.type,
+        item.city || item.country,
+        item.area
+      ]
         .filter(Boolean)
         .join(" - ");
+      const contactInfo =
+        item.phone || item.contact_email || item.best_channel || "-";
       const scoreText = getScorePlainText(item);
       const currentStatus = item.status || "new";
       const primaryChannel = getAvailableChannels(item)[0];
@@ -622,11 +770,15 @@ function renderTable() {
         <tr>
           <td><strong>${escapeHtml(title)}</strong></td>
           <td>${escapeHtml(locationInfo || "-")}</td>
+          <td><span dir="ltr">${escapeHtml(String(contactInfo))}</span></td>
           <td>${escapeHtml(scoreText || "-")}</td>
           <td>
             <select class="status-select" onchange="updateItemStatus(${originalIndex}, this.value)">
               ${["new", "contacted", "interested", "follow_up", "rejected"]
-                .map((st) => `<option value="${st}" ${currentStatus === st ? "selected" : ""}>${st}</option>`)
+                .map(
+                  (st) =>
+                    `<option value="${st}" ${currentStatus === st ? "selected" : ""}>${st}</option>`
+                )
                 .join("")}
             </select>
           </td>
@@ -639,7 +791,7 @@ function renderTable() {
                   : ""
               }
               ${
-                getSelectedMessage(item)
+                buildMessageForRecord(item)
                   ? `<button type="button" class="btn btn-secondary" onclick="copyMessageAndTrack(${originalIndex})">📋</button>`
                   : ""
               }
@@ -652,14 +804,41 @@ function renderTable() {
 }
 
 /* ========================================================================= */
-/* 7. SMART MESSAGE & CHANNEL OUTREACH ENGINE                                */
+/* 7. SMART MESSAGE TEMPLATES, CHANNELS & ACTIVITY TRACKING                 */
 /* ========================================================================= */
-function getSelectedMessage(item) {
+function buildMessageForRecord(item) {
   if (!item) return "";
-  if (messageModeSelect.value === "opening") {
-    return String(item.opening_line || item.message || item.approach_text || "").trim();
+  const mode = templateSelect.value;
+
+  if (mode === "opening") {
+    return String(
+      item.opening_line || item.message || item.approach_text || ""
+    ).trim();
   }
-  return String(item.message || item.approach_text || item.opening_line || "").trim();
+
+  if (mode === "direct_pitch" || mode === "follow_up_3d") {
+    const rawTpl = MESSAGE_TEMPLATES[mode] || "";
+    return applyTemplateTokens(rawTpl, item).trim();
+  }
+
+  return String(
+    item.message || item.approach_text || item.opening_line || ""
+  ).trim();
+}
+
+function applyTemplateTokens(templateStr, item) {
+  const map = {
+    "{name}": getItemTitle(item),
+    "{city}": String(item.city || item.country || "منطقتكم"),
+    "{area}": String(item.area || ""),
+    "{category}": String(item.category || item.type || "مجالكم")
+  };
+
+  let out = templateStr;
+  Object.entries(map).forEach(([token, val]) => {
+    out = out.split(token).join(val);
+  });
+  return out;
 }
 
 function getAvailableChannels(item) {
@@ -674,15 +853,16 @@ function getAvailableChannels(item) {
     { key: "website", label: "الموقع", cls: "btn-secondary" }
   ];
 
-  return defs.filter((d) => typeof item[d.key] === "string" && item[d.key].trim().length > 0);
+  return defs.filter(
+    (d) => typeof item[d.key] === "string" && item[d.key].trim().length > 0
+  );
 }
 
 function buildSmartChannelUrl(item, channelKey, rawValue) {
   const trimmed = String(rawValue).trim();
-  const msg = getSelectedMessage(item);
+  const msg = buildMessageForRecord(item);
   const title = getItemTitle(item);
 
-  // Email client / webmail compose link with subject & body prefilled
   if (channelKey === "contact_email") {
     const email = trimmed.replace(/^mailto:/i, "");
     const subject = encodeURIComponent(`Inquiry / ${title}`);
@@ -692,7 +872,6 @@ function buildSmartChannelUrl(item, channelKey, rawValue) {
 
   let href = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
 
-  // WhatsApp prefilled message parameter
   if (channelKey === "whatsapp" && msg) {
     const sep = href.includes("?") ? "&" : "?";
     href = `${href}${sep}text=${encodeURIComponent(msg)}`;
@@ -708,7 +887,7 @@ window.copyAndOpenChannel = async function (index, channelKey, channelLabel) {
   const rawValue = item[channelKey];
   if (!rawValue) return;
 
-  const msg = getSelectedMessage(item);
+  const msg = buildMessageForRecord(item);
   if (msg) {
     await copyToClipboardSafe(msg);
   }
@@ -716,9 +895,14 @@ window.copyAndOpenChannel = async function (index, channelKey, channelLabel) {
   const targetUrl = buildSmartChannelUrl(item, channelKey, rawValue);
   window.open(targetUrl, "_blank", "noopener");
 
-  trackContactEvent(index, channelLabel);
+  recordOutreachActivity(
+    index,
+    channelLabel,
+    `فتح ${channelLabel} ونسخ الرسالة`
+  );
 
-  const autoFilled = channelKey === "whatsapp" || channelKey === "contact_email";
+  const autoFilled =
+    channelKey === "whatsapp" || channelKey === "contact_email";
   showToast(
     autoFilled
       ? `تم فتح ${channelLabel} بالرسالة جاهزة وتحديث الحالة`
@@ -728,22 +912,38 @@ window.copyAndOpenChannel = async function (index, channelKey, channelLabel) {
 
 window.copyMessageAndTrack = async function (index) {
   const item = rawData[index];
-  const msg = getSelectedMessage(item);
+  const msg = buildMessageForRecord(item);
   if (!msg) return;
 
   await copyToClipboardSafe(msg);
-  trackContactEvent(index, "نسخ رسالة");
+  recordOutreachActivity(index, "نسخ رسالة", "نسخ رسالة التواصل");
   showToast("تم نسخ الرسالة وتحديث الحالة إلى (contacted)");
 };
 
-function trackContactEvent(index, channelLabel) {
+window.copyPlainString = async function (val) {
+  if (!val) return;
+  await copyToClipboardSafe(String(val));
+  showToast("تم النسخ للحافظة");
+};
+
+function recordOutreachActivity(index, channelLabel, actionSummary) {
   const item = rawData[index];
   if (!item) return;
+
   if (!item.status || item.status === "new") {
     item.status = "contacted";
   }
+
+  const nowStr = new Date().toLocaleString("ar-EG");
   item.contacted_via = channelLabel;
-  item.last_contacted_at = new Date().toLocaleString("ar-EG");
+  item.last_contacted_at = nowStr;
+
+  if (!Array.isArray(item.activity_log)) {
+    item.activity_log = [];
+  }
+  item.activity_log.unshift(`${nowStr} — ${actionSummary}`);
+  item.activity_log = item.activity_log.slice(0, 15);
+
   saveToStorage();
   applyFiltersAndSort();
 }
@@ -762,7 +962,7 @@ async function copyToClipboardSafe(text) {
 }
 
 /* ========================================================================= */
-/* 8. DETAIL DRAWER, INLINE EDITING & KEYBOARD NAVIGATION                    */
+/* 8. DETAIL DRAWER, INLINE EDITING, RESET & KEYBOARD NAVIGATION           */
 /* ========================================================================= */
 window.openDrawer = function (index) {
   if (index < 0 || index >= rawData.length) return;
@@ -772,16 +972,26 @@ window.openDrawer = function (index) {
   drawerTitle.textContent = getItemTitle(item);
   drawerSubtitle.textContent = `${getMetaTags(item).join(" | ")} (${index + 1} / ${rawData.length})`;
 
-  const grouped = { basic: [], contact: [], analysis: [], messages: [], other: [] };
+  const grouped = {
+    basic: [],
+    contact: [],
+    analysis: [],
+    messages: [],
+    other: []
+  };
 
-  // Ensure quick_note field is available in messages group for easy note-taking
   const workingEntries = Object.entries(item);
-  if (!("quick_note" in item)) {
-    workingEntries.push(["quick_note", ""]);
-  }
+  if (!("reply_outcome" in item))
+    workingEntries.splice(2, 0, ["reply_outcome", ""]);
+  if (!("quick_note" in item)) workingEntries.push(["quick_note", ""]);
 
   workingEntries.forEach(([key, value]) => {
-    if (key !== "quick_note" && (value === "" || value === null || value === undefined)) return;
+    const isInteractiveExtra = key === "quick_note" || key === "reply_outcome";
+    if (
+      !isInteractiveExtra &&
+      (value === "" || value === null || value === undefined)
+    )
+      return;
     const meta = getFieldMeta(key);
     grouped[meta.group].push({ key, value, meta });
   });
@@ -806,7 +1016,13 @@ function renderDrawerFieldRow({ key, value, meta }, itemIndex) {
   const strVal = String(value ?? "");
 
   if (key === "status") {
-    const statuses = ["new", "contacted", "interested", "follow_up", "rejected"];
+    const statuses = [
+      "new",
+      "contacted",
+      "interested",
+      "follow_up",
+      "rejected"
+    ];
     return `
       <div class="field-row">
         <span class="field-label">${escapeHtml(meta.label)}</span>
@@ -818,8 +1034,44 @@ function renderDrawerFieldRow({ key, value, meta }, itemIndex) {
     `;
   }
 
+  if (key === "reply_outcome") {
+    const outcomes = [
+      { value: "", label: "لم يُسجّل بعد" },
+      { value: "no_reply", label: "لم يرد بعد" },
+      { value: "replied_curious", label: "رد واستفسر" },
+      { value: "demo_requested", label: "طلب معاينة / تفاصيل" },
+      { value: "not_interested", label: "غير مناسب حالياً" }
+    ];
+    return `
+      <div class="field-row">
+        <span class="field-label">${escapeHtml(meta.label)}</span>
+        <select class="status-select" onchange="updateEditableField(${itemIndex}, 'reply_outcome', this.value)">
+          ${outcomes
+            .map(
+              (o) =>
+                `<option value="${o.value}" ${strVal === o.value ? "selected" : ""}>${o.label}</option>`
+            )
+            .join("")}
+        </select>
+      </div>
+    `;
+  }
+
+  if (meta.type === "activity_list" && Array.isArray(value)) {
+    return `
+      <div class="field-row">
+        <span class="field-label">${escapeHtml(meta.label)}</span>
+        <ul class="activity-list">
+          ${value.map((entry) => `<li>${escapeHtml(String(entry))}</li>`).join("")}
+        </ul>
+      </div>
+    `;
+  }
+
   if (meta.type === "url" || /^https?:\/\//i.test(strVal)) {
-    const safeHref = /^https?:\/\//i.test(strVal) ? strVal : `https://${strVal}`;
+    const safeHref = /^https?:\/\//i.test(strVal)
+      ? strVal
+      : `https://${strVal}`;
     return `
       <div class="field-row">
         <span class="field-label">${escapeHtml(meta.label)}</span>
@@ -872,7 +1124,10 @@ function renderDrawerFieldRow({ key, value, meta }, itemIndex) {
     `;
   }
 
-  const displayVal = typeof value === "object" && value !== null ? JSON.stringify(value, null, 2) : strVal;
+  const displayVal =
+    typeof value === "object" && value !== null
+      ? JSON.stringify(value, null, 2)
+      : strVal;
   return `
     <div class="field-row">
       <span class="field-label">${escapeHtml(meta.label)}</span>
@@ -903,6 +1158,23 @@ window.copyDrawerField = async function (index, key) {
   await copyToClipboardSafe(String(val));
   showToast("تم النسخ للحافظة");
 };
+
+resetRecordBtn.addEventListener("click", () => {
+  if (activeDrawerIndex === null) return;
+  const current = rawData[activeDrawerIndex];
+  const snap = originalSnapshots.get(current);
+  if (!snap) {
+    showToast("لا تتوفر نسخة أصلية لهذا السجل", true);
+    return;
+  }
+  const restored = JSON.parse(JSON.stringify(snap));
+  rawData[activeDrawerIndex] = restored;
+  originalSnapshots.set(restored, JSON.parse(JSON.stringify(restored)));
+  saveToStorage();
+  applyFiltersAndSort();
+  openDrawer(activeDrawerIndex);
+  showToast("تمت استعادة السجل لحالته الأصلية");
+});
 
 prevRecordBtn.addEventListener("click", () => {
   if (activeDrawerIndex !== null && activeDrawerIndex > 0) {
@@ -941,7 +1213,11 @@ document.addEventListener("keydown", (e) => {
 /* ========================================================================= */
 exportJsonBtn.addEventListener("click", () => {
   const baseName = currentFileName.replace(/\.json$/i, "");
-  downloadFile(`${baseName}_updated.json`, JSON.stringify(rawData, null, 2), "application/json;charset=utf-8");
+  downloadFile(
+    `${baseName}_updated.json`,
+    JSON.stringify(rawData, null, 2),
+    "application/json;charset=utf-8"
+  );
 });
 
 exportFilteredJsonBtn.addEventListener("click", () => {
@@ -954,20 +1230,31 @@ exportFilteredJsonBtn.addEventListener("click", () => {
 });
 
 exportCsvBtn.addEventListener("click", () => {
-  const csvContent = convertRecordsToCsv(filteredData.length ? filteredData : rawData);
+  const csvContent = convertRecordsToCsv(
+    filteredData.length ? filteredData : rawData
+  );
   const baseName = currentFileName.replace(/\.json$/i, "");
-  downloadFile(`${baseName}.csv`, `\uFEFF${csvContent}`, "text/csv;charset=utf-8");
+  downloadFile(
+    `${baseName}.csv`,
+    `\uFEFF${csvContent}`,
+    "text/csv;charset=utf-8"
+  );
 });
 
 function convertRecordsToCsv(rows) {
   if (!Array.isArray(rows) || rows.length === 0) return "";
   const allKeys = [...new Set(rows.flatMap((r) => Object.keys(r || {})))];
   const escapeCsvCell = (val) => {
-    const str = typeof val === "object" && val !== null ? JSON.stringify(val) : String(val ?? "");
+    const str =
+      typeof val === "object" && val !== null
+        ? JSON.stringify(val)
+        : String(val ?? "");
     return `"${str.replace(/"/g, '""')}"`;
   };
   const headerLine = allKeys.map(escapeCsvCell).join(",");
-  const dataLines = rows.map((row) => allKeys.map((k) => escapeCsvCell(row?.[k])).join(","));
+  const dataLines = rows.map((row) =>
+    allKeys.map((k) => escapeCsvCell(row?.[k])).join(",")
+  );
   return [headerLine, ...dataLines].join("\n");
 }
 
@@ -985,6 +1272,7 @@ function downloadFile(filename, content, mimeType) {
 clearBtn.addEventListener("click", () => {
   rawData = [];
   filteredData = [];
+  originalSnapshots.clear();
   activeDrawerIndex = null;
   localStorage.removeItem(STORAGE_KEYS.data);
   localStorage.removeItem(STORAGE_KEYS.name);
@@ -1026,23 +1314,38 @@ function getFieldMeta(key) {
 function getItemTitle(item) {
   const candidates = ["name", "title", "company", "full_name", "id"];
   for (const k of candidates) {
-    if (item?.[k] !== undefined && item?.[k] !== null && String(item[k]).trim() !== "") {
+    if (
+      item?.[k] !== undefined &&
+      item?.[k] !== null &&
+      String(item[k]).trim() !== ""
+    ) {
       return String(item[k]);
     }
   }
-  const firstText = Object.values(item || {}).find((v) => typeof v === "string" && v.trim().length > 0);
+  const firstText = Object.values(item || {}).find(
+    (v) => typeof v === "string" && v.trim().length > 0
+  );
   return firstText ? firstText.slice(0, 50) : "سجل بدون عنوان";
 }
 
 function getScoreBadge(item) {
   if (item.priority_score !== undefined && item.priority_score !== "") {
     const score = parseFloat(item.priority_score);
-    const cls = !Number.isNaN(score) && score >= 85 ? "badge badge-high" : "badge badge-mid";
+    const cls =
+      !Number.isNaN(score) && score >= 85
+        ? "badge badge-high"
+        : "badge badge-mid";
     return `<span class="${cls}">أولوية ${escapeHtml(String(item.priority_score))}%</span>`;
   }
-  if (item.acceptance_probability !== undefined && item.acceptance_probability !== "") {
+  if (
+    item.acceptance_probability !== undefined &&
+    item.acceptance_probability !== ""
+  ) {
     const prob = parseFloat(item.acceptance_probability);
-    const cls = !Number.isNaN(prob) && prob >= 60 ? "badge badge-high" : "badge badge-mid";
+    const cls =
+      !Number.isNaN(prob) && prob >= 60
+        ? "badge badge-high"
+        : "badge badge-mid";
     return `<span class="${cls}">قبول ${escapeHtml(String(item.acceptance_probability))}%</span>`;
   }
   if (item.priority !== undefined && item.priority !== "") {
@@ -1052,9 +1355,15 @@ function getScoreBadge(item) {
 }
 
 function getScorePlainText(item) {
-  if (item.priority_score !== undefined && item.priority_score !== "") return `${item.priority_score}%`;
-  if (item.acceptance_probability !== undefined && item.acceptance_probability !== "") return `${item.acceptance_probability}%`;
-  if (item.priority !== undefined && item.priority !== "") return String(item.priority);
+  if (item.priority_score !== undefined && item.priority_score !== "")
+    return `${item.priority_score}%`;
+  if (
+    item.acceptance_probability !== undefined &&
+    item.acceptance_probability !== ""
+  )
+    return `${item.acceptance_probability}%`;
+  if (item.priority !== undefined && item.priority !== "")
+    return String(item.priority);
   return "";
 }
 
@@ -1068,7 +1377,10 @@ function getMetaTags(item) {
 
 function findFirstLongText(item) {
   const found = Object.values(item || {}).find(
-    (v) => typeof v === "string" && v.trim().length > 35 && !/^https?:\/\//i.test(v.trim())
+    (v) =>
+      typeof v === "string" &&
+      v.trim().length > 35 &&
+      !/^https?:\/\//i.test(v.trim())
   );
   return found || "";
 }
