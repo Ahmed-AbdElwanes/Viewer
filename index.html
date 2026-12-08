@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dynamic JSON Outreach &amp; Data Workspace</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION & FILE ACTIONS BAR                                     -->
+  <!-- ===================================================================== -->
+  <header class="topbar">
+    <div class="brand">
+      <h1>عارض البيانات الذكي</h1>
+      <span id="schemaBadge" class="badge hidden"></span>
+      <span id="fileNameBadge" class="file-pill hidden"></span>
+    </div>
+
+    <div class="actions">
+      <label class="btn btn-primary file-label" title="رفع أو دمج ملفات JSON">
+        <span>📂 رفع / دمج JSON</span>
+        <input type="file" id="fileInput" accept=".json,application/json" multiple hidden />
+      </label>
+
+      <div class="view-switcher" role="group" aria-label="طريقة العرض">
+        <button type="button" id="cardsViewBtn" class="btn btn-secondary active-view">🗂️ كروت</button>
+        <button type="button" id="tableViewBtn" class="btn btn-secondary">📊 جدول</button>
+      </div>
+
+      <button type="button" id="exportJsonBtn" class="btn btn-secondary" disabled>⬇️ JSON</button>
+      <button type="button" id="exportFilteredJsonBtn" class="btn btn-secondary" disabled>🎯 JSON مفلتر</button>
+      <button type="button" id="exportCsvBtn" class="btn btn-secondary" disabled>📄 CSV</button>
+      <button type="button" id="clearBtn" class="btn btn-danger" disabled>🗑️ مسح</button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE CONTAINER                                              -->
+  <!-- ===================================================================== -->
+  <main class="container">
+    <!-- Statistics, Quick Chips, Search, Filters & Smart Sorting -->
+    <section id="controlsSection" class="controls hidden">
+      <div class="stats-bar" id="statsBar"></div>
+
+      <div class="quick-chips" id="quickChips">
+        <button type="button" class="chip active" data-chip="all">الكل</button>
+        <button type="button" class="chip" data-chip="new">جديد فقط (new)</button>
+        <button type="button" class="chip" data-chip="direct_contact">له واتساب أو إيميل</button>
+        <button type="button" class="chip" data-chip="high_priority">أولوية عالية</button>
+      </div>
+
+      <div class="filters-bar">
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="ابحث بالاسم، المدينة، الفئة، الهاتف، أو أي كلمة..."
+        />
+        <select id="dynamicFilter1" class="hidden"></select>
+        <select id="dynamicFilter2" class="hidden"></select>
+        <select id="statusFilter" class="hidden">
+          <option value="">كل الحالات</option>
+          <option value="new">جديد (new)</option>
+          <option value="contacted">تم التواصل (contacted)</option>
+          <option value="interested">مهتم (interested)</option>
+          <option value="follow_up">متابعة لاحقة (follow_up)</option>
+          <option value="rejected">مرفوض / غير مناسب (rejected)</option>
+        </select>
+        <select id="sortSelect" title="ترتيب النتائج">
+          <option value="default">الترتيب الافتراضي</option>
+          <option value="score_desc">الأعلى أولوية / نسبة</option>
+          <option value="reviews_desc">الأكثر مراجعات / متابعين</option>
+          <option value="new_first">حالة (new) أولاً</option>
+        </select>
+        <select id="messageModeSelect" title="نوع الرسالة عند النسخ أو الفتح">
+          <option value="full">رسالة كاملة (Message / Approach)</option>
+          <option value="opening">جملة افتتاحية مختصرة (Opening)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Initial Drag & Drop Zone -->
+    <section id="dropZone" class="drop-zone">
+      <div class="drop-content">
+        <div class="drop-icon">📄</div>
+        <h2>اسحب ملفات JSON هنا أو اضغط على "رفع / دمج JSON"</h2>
+        <p>
+          يتعرف تلقائياً على هيكل البيانات، يترجم الحقول، يدعم دمج أكثر من ملف بدون تكرار،
+          ويوفر نسخ الرسائل وفتح القنوات وتصدير التعديلات.
+        </p>
+      </div>
+    </section>
+
+    <!-- Cards Grid View -->
+    <section id="cardsGrid" class="cards-grid hidden"></section>
+
+    <!-- Compact Table View -->
+    <section id="tableContainer" class="table-container hidden">
+      <table class="data-table" id="dataTable">
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE-OVER RECORD DETAIL DRAWER                                       -->
+  <!-- ===================================================================== -->
+  <aside id="detailDrawer" class="drawer hidden" aria-hidden="true">
+    <div class="drawer-overlay" id="drawerOverlay"></div>
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div class="drawer-title-group">
+          <h2 id="drawerTitle">التفاصيل</h2>
+          <p id="drawerSubtitle" class="muted"></p>
+        </div>
+        <div class="drawer-nav">
+          <button type="button" id="prevRecordBtn" class="icon-btn" title="السابق (السهم الأيمن)">→</button>
+          <button type="button" id="nextRecordBtn" class="icon-btn" title="التالي (السهم الأيسر)">←</button>
+          <button type="button" id="closeDrawerBtn" class="icon-btn" title="إغلاق (Esc)">✕</button>
+        </div>
+      </div>
+      <div id="drawerBody" class="drawer-body"></div>
+    </div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
